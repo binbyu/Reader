@@ -33,7 +33,7 @@ bool HtmlParser::parseHtml(const char* html, int len, const std::string& xpath_,
     if (!hasConcat) xpath = xpath_;
 
     bool ret = false;
-    cJSON* json = cJSON_Parse(html);
+    cJSON* json = parseJson(html, len);
     if (json)
     {
         if (!xpath.empty() && xpath.front() == '/')
@@ -70,7 +70,7 @@ bool HtmlParser::parseHtml(const char* html, int len, const std::string& xpath_,
 
 bool HtmlParser::parseHtmlBegin(const char* html, int len, ParserContext& ctx)
 {
-    ctx.json = cJSON_Parse(html);
+    ctx.json = parseJson(html, len);
     if (ctx.json)
     {
         ctx.doc = nullptr;
@@ -292,6 +292,13 @@ bool HtmlParser::parseHtmlByXPath(xmlDocPtr doc, xmlXPathContextPtr ctx, const s
     }
     xmlXPathFreeObject(xpathObj);
     return true;
+}
+
+cJSON* HtmlParser::parseJson(const char* html, int len)
+{
+    if (!html || len == 0) return nullptr;
+    if (len > 0)           return cJSON_ParseWithLength(html, len);
+    else                   return cJSON_Parse(html);
 }
 
 bool HtmlParser::parseJsonByXPath(cJSON* json, const std::string& xpath, std::vector<std::string>& value)

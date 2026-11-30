@@ -67,7 +67,7 @@ bool JsonSerialize::enserialize(const Data& data, std::vector<uint8_t>& bytes)
 bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, Data& data)
 {
     std::string jsonStr(bytes.begin(), bytes.end());
-    cJSON* root = cJSON_Parse(jsonStr.c_str());
+    cJSON* root = cJSON_ParseWithLength(jsonStr.c_str(), jsonStr.size());
     if (!root)
     {
         lgerror("Failed to parse JSON: %s", cJSON_GetErrorPtr());
@@ -92,7 +92,7 @@ bool JsonSerialize::enserialize(const std::vector<BookSource>& bookSrcs, std::ve
 bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, std::vector<BookSource>& bookSrcs)
 {
     std::string jsonStr(bytes.begin(), bytes.end());
-    cJSON* root = cJSON_Parse(jsonStr.c_str());
+    cJSON* root = cJSON_ParseWithLength(jsonStr.c_str(), jsonStr.size());
     if (!root)
     {
         lgerror("Failed to parse book source JSON: %s", cJSON_GetErrorPtr());
@@ -132,7 +132,7 @@ bool JsonSerialize::enserialize(const VersionList& list, std::vector<uint8_t>& b
 bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, VersionList& list)
 {
     std::string jsonStr(bytes.begin(), bytes.end());
-    cJSON* root = cJSON_Parse(jsonStr.c_str());
+    cJSON* root = cJSON_ParseWithLength(jsonStr.c_str(), jsonStr.size());
     if (!root)
     {
         lgerror("Failed to parse version list JSON: %s", cJSON_GetErrorPtr());
@@ -157,7 +157,7 @@ bool JsonSerialize::enserialize(const WebShelfItem& data, std::vector<uint8_t>& 
 bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, WebShelfItem& data)
 {
     std::string jsonStr(bytes.begin(), bytes.end());
-    cJSON* root = cJSON_Parse(jsonStr.c_str());
+    cJSON* root = cJSON_ParseWithLength(jsonStr.c_str(), jsonStr.size());
     if (!root)
     {
         lgerror("Failed to parse web shelf item JSON: %s", cJSON_GetErrorPtr());
@@ -182,7 +182,7 @@ bool JsonSerialize::enserialize(const WebShelfList& list, std::vector<uint8_t>& 
 bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, WebShelfList& list)
 {
     std::string jsonStr(bytes.begin(), bytes.end());
-    cJSON* root = cJSON_Parse(jsonStr.c_str());
+    cJSON* root = cJSON_ParseWithLength(jsonStr.c_str(), jsonStr.size());
     if (!root)
     {
         lgerror("Failed to parse web shelf list JSON: %s", cJSON_GetErrorPtr());
@@ -207,7 +207,7 @@ bool JsonSerialize::enserialize(const WebChapterList& list, std::vector<uint8_t>
 bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, WebChapterList& list)
 {
     std::string jsonStr(bytes.begin(), bytes.end());
-    cJSON* root = cJSON_Parse(jsonStr.c_str());
+    cJSON* root = cJSON_ParseWithLength(jsonStr.c_str(), jsonStr.size());
     if (!root)
     {
         lgerror("Failed to parse web chapter list JSON: %s", cJSON_GetErrorPtr());
@@ -232,7 +232,7 @@ bool JsonSerialize::enserialize(const WebContent& data, std::vector<uint8_t>& by
 bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, WebContent& data)
 {
     std::string jsonStr(bytes.begin(), bytes.end());
-    cJSON* root = cJSON_Parse(jsonStr.c_str());
+    cJSON* root = cJSON_ParseWithLength(jsonStr.c_str(), jsonStr.size());
     if (!root)
     {
         lgerror("Failed to parse web content JSON: %s", cJSON_GetErrorPtr());
@@ -257,7 +257,7 @@ bool JsonSerialize::enserialize(const WebSaveBookProgress& data, std::vector<uin
 bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, WebSaveBookProgress& data)
 {
     std::string jsonStr(bytes.begin(), bytes.end());
-    cJSON* root = cJSON_Parse(jsonStr.c_str());
+    cJSON* root = cJSON_ParseWithLength(jsonStr.c_str(), jsonStr.size());
     if (!root)
     {
         lgerror("Failed to parse web save book progress JSON: %s", cJSON_GetErrorPtr());

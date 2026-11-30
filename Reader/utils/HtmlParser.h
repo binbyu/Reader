@@ -43,6 +43,7 @@ public:
 private:
     bool parseHtmlByXPath(xmlDocPtr doc, xmlXPathContextPtr ctx, const std::string& xpath, std::vector<std::string>& value, bool formatText = false);
     bool parseHtmlByXPath(xmlDocPtr doc, xmlXPathContextPtr ctx, const std::string& xpath, NodeCallback cb);
+    cJSON* parseJson(const char* html, int len);
     bool parseJsonByXPath(cJSON* json, const std::string& xpath, std::vector<std::string>& value);
     bool parseJsonByJsonPath(cJSON* json, const std::string& jpath, std::vector<std::string>& value);
     void extractStringValues(cJSON* json, std::vector<std::string>& value);

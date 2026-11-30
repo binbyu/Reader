@@ -9,5 +9,10 @@
 			"downloadurl":	"https://pan.baidu.com/s/1qSVwE9HVxpceTEGlcP2kVQ?pwd=1234",
 			"description":	"# v3.1.6.0 2026/11/27\r\n---------------------------------------\r\n更新说明：\r\n1. 修改文本格式化，保留一个空行\r\n2. 支持启动时清空不存在的书籍\r\n3. 支持文字阴影功能，默认关闭，显示设置内可以手动开启\r\n4. 修复设置为默认打开方式时不能打开新文件的问题",
 			"force":	false
+		}, {
+			"version":	"3.1.6.1",
+			"downloadurl":	"https://pan.baidu.com/s/1qSVwE9HVxpceTEGlcP2kVQ?pwd=1234",
+			"description":	"# v3.1.6.1 2026/11/30\r\n---------------------------------------\r\n更新说明：\r\n1. 修复部分epub/mobi文件打开时偶现程序崩溃的问题",
+			"force":	false
 		}]
 }
