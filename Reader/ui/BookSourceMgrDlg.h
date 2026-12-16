@@ -17,7 +17,7 @@ public:
 protected:
     LRESULT onInitDialog();
     LRESULT onCloseButtonClick();
-    LRESULT onExportButtonClick();
+    LRESULT onExportButtonClick(bool v2 = false);
     LRESULT onImportButtonClick();
     LRESULT onManualButtonClick();
     LRESULT onSyncButtonClick();

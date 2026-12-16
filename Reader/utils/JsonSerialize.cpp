@@ -102,9 +102,9 @@ bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, std::vector<B
     if (cJSON_IsObject(root))
     {
         cJSON* bookSources = cJSON_GetObjectItem(root, "book_sources");
-        if (bookSources && cJSON_IsArray(bookSources) && cJSON_GetArraySize(bookSources) > 0)
+        if (bookSources && cJSON_IsArray(bookSources))
         {
-            bool result = deserializeFromOldBookSource(bookSources, bookSrcs);
+            bool result = deserializeFromBookSourceV2(bookSources, bookSrcs);
             cJSON_Delete(root);
             return result;
         }
@@ -268,7 +268,7 @@ bool JsonSerialize::deserialize(const std::vector<uint8_t>& bytes, WebSaveBookPr
     return true;
 }
 
-struct BookSourceOld
+struct BookSourceV2
 {
     std::wstring title;
     std::string host;
@@ -302,39 +302,82 @@ struct BookSourceOld
     int content_filter_type; // 0: disable, 1: keyword, 2: regex
     std::wstring content_filter_keyword;
 };
-CJSON_DEFINE_TYPE(BookSourceOld, title, host, query_url, query_method, query_params, query_charset, book_name_xpath, book_mainpage_xpath, book_author_xpath, enable_chapter_page, chapter_page_xpath, chapter_title_xpath, chapter_url_xpath, enable_chapter_next, chapter_next_url_xpath, chapter_next_keyword_xpath, chapter_next_keyword, content_xpath, enable_content_next, content_next_url_xpath, content_next_keyword_xpath, content_next_keyword, content_filter_type, content_filter_keyword)
+CJSON_DEFINE_TYPE(BookSourceV2, title, host, query_url, query_method, query_params, query_charset, book_name_xpath, book_mainpage_xpath, book_author_xpath, enable_chapter_page, chapter_page_xpath, chapter_title_xpath, chapter_url_xpath, enable_chapter_next, chapter_next_url_xpath, chapter_next_keyword_xpath, chapter_next_keyword, content_xpath, enable_content_next, content_next_url_xpath, content_next_keyword_xpath, content_next_keyword, content_filter_type, content_filter_keyword)
 
-bool JsonSerialize::deserializeFromOldBookSource(cJSON* book_sources, std::vector<BookSource>& bookSrcs)
+bool JsonSerialize::enserializeToBookSourceV2(const std::vector<BookSource>& bookSrcs, std::vector<uint8_t>& bytes)
 {
-    std::vector<BookSourceOld> oldSources;
-    from_json(book_sources, nullptr, oldSources);
-    for (auto& oldSrc : oldSources)
+    std::vector<BookSourceV2> sourcesV2;
+    sourcesV2.reserve(bookSrcs.size());
+    for (const auto& src : bookSrcs)
+    {
+        BookSourceV2 srcV2;
+        srcV2.title = src.title;
+        srcV2.host = src.host;
+        srcV2.query_url = src.queryUrl;
+        srcV2.query_method = src.queryMethod;
+        srcV2.query_params = src.queryParams;
+        srcV2.query_charset = src.queryCharset;
+        srcV2.book_name_xpath = src.bookNameXpath;
+        srcV2.book_mainpage_xpath = src.bookMainpageXpath;
+        srcV2.book_author_xpath = src.bookAuthorXpath;
+        srcV2.enable_chapter_page = src.enableChapterPage;
+        srcV2.chapter_page_xpath = src.chapterPageXpath;
+        srcV2.chapter_title_xpath = src.chapterTitleXpath;
+        srcV2.chapter_url_xpath = src.chapterUrlXpath;
+        srcV2.enable_chapter_next = src.enableChapterNext;
+        srcV2.chapter_next_url_xpath = src.chapterNextUrlXpath;
+        srcV2.chapter_next_keyword_xpath = src.chapterNextKeywordXpath;
+        srcV2.chapter_next_keyword = src.chapterNextKeyword;
+        srcV2.content_xpath = src.contentXpath;
+        srcV2.enable_content_next = src.enableContentNext;
+        srcV2.content_next_url_xpath = src.contentNextUrlXpath;
+        srcV2.content_next_keyword_xpath = src.contentNextKeywordXpath;
+        srcV2.content_next_keyword = src.contentNextKeyword;
+        srcV2.content_filter_type = src.contentFilterType;
+        srcV2.content_filter_keyword = src.contentFilterKeyword;
+        sourcesV2.push_back(srcV2);
+    }
+
+    cJSON* root = cJSON_CreateObject();
+    to_json(root, "book_sources", sourcesV2);
+    char* jsonStr = cJSON_Print(root);
+    bytes.assign(jsonStr, jsonStr + strlen(jsonStr));
+    cJSON_free(jsonStr);
+    cJSON_Delete(root);
+    return true;
+}
+
+bool JsonSerialize::deserializeFromBookSourceV2(cJSON* book_sources, std::vector<BookSource>& bookSrcs)
+{
+    std::vector<BookSourceV2> sourcesV2;
+    from_json(book_sources, nullptr, sourcesV2);
+    for (auto& srcV2 : sourcesV2)
     {
         BookSource src;
-        src.title = oldSrc.title;
-        src.host = oldSrc.host;
-        src.queryUrl = oldSrc.query_url;
-        src.queryMethod = oldSrc.query_method;
-        src.queryParams = oldSrc.query_params;
-        src.queryCharset = oldSrc.query_charset;
-        src.bookNameXpath = oldSrc.book_name_xpath;
-        src.bookMainpageXpath = oldSrc.book_mainpage_xpath;
-        src.bookAuthorXpath = oldSrc.book_author_xpath;
-        src.enableChapterPage = oldSrc.enable_chapter_page;
-        src.chapterPageXpath = oldSrc.chapter_page_xpath;
-        src.chapterTitleXpath = oldSrc.chapter_title_xpath;
-        src.chapterUrlXpath = oldSrc.chapter_url_xpath;
-        src.enableChapterNext = oldSrc.enable_chapter_next;
-        src.chapterNextUrlXpath = oldSrc.chapter_next_url_xpath;
-        src.chapterNextKeywordXpath = oldSrc.chapter_next_keyword_xpath;
-        src.chapterNextKeyword = oldSrc.chapter_next_keyword;
-        src.contentXpath = oldSrc.content_xpath;
-        src.enableContentNext = oldSrc.enable_content_next;
-        src.contentNextUrlXpath = oldSrc.content_next_url_xpath;
-        src.contentNextKeywordXpath = oldSrc.content_next_keyword_xpath;
-        src.contentNextKeyword = oldSrc.content_next_keyword;
-        src.contentFilterType = oldSrc.content_filter_type;
-        src.contentFilterKeyword = oldSrc.content_filter_keyword;
+        src.title = srcV2.title;
+        src.host = srcV2.host;
+        src.queryUrl = srcV2.query_url;
+        src.queryMethod = srcV2.query_method;
+        src.queryParams = srcV2.query_params;
+        src.queryCharset = srcV2.query_charset;
+        src.bookNameXpath = srcV2.book_name_xpath;
+        src.bookMainpageXpath = srcV2.book_mainpage_xpath;
+        src.bookAuthorXpath = srcV2.book_author_xpath;
+        src.enableChapterPage = srcV2.enable_chapter_page;
+        src.chapterPageXpath = srcV2.chapter_page_xpath;
+        src.chapterTitleXpath = srcV2.chapter_title_xpath;
+        src.chapterUrlXpath = srcV2.chapter_url_xpath;
+        src.enableChapterNext = srcV2.enable_chapter_next;
+        src.chapterNextUrlXpath = srcV2.chapter_next_url_xpath;
+        src.chapterNextKeywordXpath = srcV2.chapter_next_keyword_xpath;
+        src.chapterNextKeyword = srcV2.chapter_next_keyword;
+        src.contentXpath = srcV2.content_xpath;
+        src.enableContentNext = srcV2.enable_content_next;
+        src.contentNextUrlXpath = srcV2.content_next_url_xpath;
+        src.contentNextKeywordXpath = srcV2.content_next_keyword_xpath;
+        src.contentNextKeyword = srcV2.content_next_keyword;
+        src.contentFilterType = srcV2.content_filter_type;
+        src.contentFilterKeyword = srcV2.content_filter_keyword;
         bookSrcs.push_back(src);
     }
     return true;

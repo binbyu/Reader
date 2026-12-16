@@ -77,7 +77,7 @@ LRESULT BookSourceMgrDlg::onCloseButtonClick()
     return (INT_PTR)TRUE;
 }
 
-LRESULT BookSourceMgrDlg::onExportButtonClick()
+LRESULT BookSourceMgrDlg::onExportButtonClick(bool v2)
 {
     wchar_t fileName[MAX_PATH] = { 0 };
     OPENFILENAME ofn = { 0 };
@@ -94,10 +94,21 @@ LRESULT BookSourceMgrDlg::onExportButtonClick()
     }
 
     std::vector<uint8_t> bytes;
-    if (!JsonSerialize::enserialize(Settings::instance().data().sources, bytes))
+    if (v2)
     {
-        messageBox(IDS_EXPORT_FAILED, IDS_ERROR, MB_ICONERROR | MB_OK);
-        return (INT_PTR)TRUE;
+        if (!JsonSerialize::enserializeToBookSourceV2(Settings::instance().data().sources, bytes))
+        {
+            messageBox(IDS_EXPORT_FAILED, IDS_ERROR, MB_ICONERROR | MB_OK);
+            return (INT_PTR)TRUE;
+        }
+    }
+    else
+    {
+        if (!JsonSerialize::enserialize(Settings::instance().data().sources, bytes))
+        {
+            messageBox(IDS_EXPORT_FAILED, IDS_ERROR, MB_ICONERROR | MB_OK);
+            return (INT_PTR)TRUE;
+        }
     }
     FILE* fp = _wfopen(fileName, L"wb");
     if (!fp)
@@ -767,7 +778,7 @@ LRESULT BookSourceMgrDlg::handleMessage(UINT message, WPARAM wParam, LPARAM lPar
         case IDC_SAVE:
             return onSaveButtonClick();
         case IDC_EXPORT:
-            return onExportButtonClick();
+            return onExportButtonClick((GetKeyState(VK_CONTROL) & 0x8000) != 0);
         case IDC_IMPORT:
             return onImportButtonClick();
         case IDC_MANUAL:

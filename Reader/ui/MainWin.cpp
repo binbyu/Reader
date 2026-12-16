@@ -488,10 +488,12 @@ LRESULT MainWin::onClose(UINT message, WPARAM wParam, LPARAM lParam)
     stopAutoPage();
     if (m_data.window.minToTray)
     {
+#if 0 // not notify
         wcscpy(m_nid.szInfoTitle, loadString(IDS_APP_TITLE).c_str());
         wcscpy(m_nid.szInfo, L"I'm here!");
         m_nid.uTimeout = 1000;
         Shell_NotifyIcon(NIM_MODIFY, &m_nid);
+#endif
         showWindow(false);
         return TRUE;
     }
@@ -514,6 +516,10 @@ LRESULT MainWin::onSize(UINT message, WPARAM wParam, LPARAM lParam)
     else if (SIZE_MINIMIZED == wParam)
     {
         pauseAutoPage();
+        if (m_data.window.minToTray)
+        {
+            showWindow(false);
+        }
     }
     if (DisplayMode::BORDERLESS == m_data.window.mode && !m_isSwitching)
     {
@@ -2233,6 +2239,8 @@ void MainWin::showWindow(bool bShow)
 void MainWin::saveWindowPlacement()
 {
     if (m_isSwitching || m_isCreating)
+        return;
+    if (IsIconic(m_hWnd))
         return;
     if (DisplayMode::FULLSCREEN == m_data.window.mode)
     {

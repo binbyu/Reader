@@ -29,6 +29,7 @@ public:
     static bool enserialize(const WebSaveBookProgress& data, std::vector<uint8_t>& bytes);
     static bool deserialize(const std::vector<uint8_t>& bytes, WebSaveBookProgress& data);
 
-private:
-    static bool deserializeFromOldBookSource(cJSON* bookSources, std::vector<BookSource>& bookSrcs);
+// private:
+    static bool enserializeToBookSourceV2(const std::vector<BookSource>& bookSrcs, std::vector<uint8_t>& bytes);
+    static bool deserializeFromBookSourceV2(cJSON* bookSources, std::vector<BookSource>& bookSrcs);
 };

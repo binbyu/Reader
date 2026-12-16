@@ -178,10 +178,10 @@ BookErrno BookWeb::parseBook()
     };
 
     // step2: fetch chapters or content
-    auto fetchChaptersOrContent = [this, finish](BookErrno err) {
+    auto fetchChaptersOrContent = [this, &chapterIdx, finish](BookErrno err) {
         if (BookErrno::SUCC != err) { finish(err); return; }
         if (!m_meta)                { finish(BookErrno::PARSE_FAIL); return; }
-        int chapterIdx = m_meta->durChapterIndex;
+        chapterIdx = m_meta->durChapterIndex;
         if (chapterIdx < 0) chapterIdx = 0;
 
         if (m_meta->totalChapterNum != (int)m_chapters.size() || m_chapters.empty())

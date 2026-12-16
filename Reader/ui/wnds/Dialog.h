@@ -58,14 +58,20 @@ protected:
     {
         RECT rcChild = rect;
         RECT rcParent;
+        HMONITOR hMonitor = m_hParentWnd
+            ? MonitorFromWindow(m_hParentWnd, MONITOR_DEFAULTTONEAREST)
+            : MonitorFromPoint(POINT{ 0, 0 }, MONITOR_DEFAULTTOPRIMARY);
+        MONITORINFO mi = { sizeof(MONITORINFO) };
+        if (!hMonitor || !GetMonitorInfo(hMonitor, &mi)) return;
+        RECT rcWork = mi.rcWork;
+
         if (m_hParentWnd)
         {
             GetWindowRect(m_hParentWnd, &rcParent);
         }
         else
         {
-            // SystemParametersInfoForDpi is not support for SPI_GETWORKAREA
-            SystemParametersInfo(SPI_GETWORKAREA, 0, &rcParent, 0);
+            rcParent = rcWork;
         }
         int pw = rcParent.right - rcParent.left;
         int ph = rcParent.bottom - rcParent.top;
@@ -74,6 +80,26 @@ protected:
 
         rcChild.left = rcParent.left + (pw - cw) / 2;
         rcChild.top = rcParent.top + (ph - ch) / 2;
+        int workWidth = rcWork.right - rcWork.left;
+        int workHeight = rcWork.bottom - rcWork.top;
+        if (cw <= workWidth)
+        {
+            if (rcChild.left < rcWork.left) rcChild.left = rcWork.left;
+            if (rcChild.left + cw > rcWork.right) rcChild.left = rcWork.right - cw;
+        }
+        else
+        {
+            rcChild.left = rcWork.left;
+        }
+        if (ch <= workHeight)
+        {
+            if (rcChild.top < rcWork.top) rcChild.top = rcWork.top;
+            if (rcChild.top + ch > rcWork.bottom) rcChild.top = rcWork.bottom - ch;
+        }
+        else
+        {
+            rcChild.top = rcWork.top;
+        }
         rcChild.right = rcChild.left + cw;
         rcChild.bottom = rcChild.top + ch;
         SetWindowPos(m_hWnd, NULL, rcChild.left, rcChild.top, rcChild.right - rcChild.left, rcChild.bottom - rcChild.top, SWP_NOREDRAW);
